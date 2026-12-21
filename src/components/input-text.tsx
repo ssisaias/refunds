@@ -23,7 +23,7 @@ export const inputTextWrapperVariants = tv({
       md: "h-12 py-4 px-4",
     },
     disabled: {
-      true: "pointer-events-none opacity-50",
+      true: "pointer-events-none bg-gray-500",
     },
   },
   defaultVariants: {
@@ -36,6 +36,7 @@ export const inputTextVariants = tv({
   base: `
     bg-transparent outline-none placeholder:text-gray-200
     text-gray-100 text-sm flex-1 caret-green-100
+    disabled:cursor-default
   `,
 });
 

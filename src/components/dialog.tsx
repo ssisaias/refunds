@@ -3,9 +3,6 @@ import type React from "react";
 import Card from "./card";
 import cn from "classnames";
 import Text from "./text";
-import ButtonIcon from "./button-icon";
-import XIcon from "../assets/icons/x.svg?react";
-import Divider from "./divider";
 
 export const Dialog = DialogPrimivite.Root;
 
@@ -47,7 +44,7 @@ export function DialogContent({
         ref={ref}
         className={cn(
           `
-        fixed left-[50%] top-[50%] w-full max-w-[32rem] 
+        fixed left-[50%] top-[50%] w-[calc(100%-2rem)] max-w-[32rem] 
         z-[60] translate-x-[-50%] translate-y-[-50%]
         data-[state=open]:animate-in
         data-[state=open]:fade-in-0 
@@ -60,7 +57,7 @@ export function DialogContent({
         )}
         {...props}
       >
-        <Card size="lg" variant="primary">
+        <Card size="lg" variant="primary" className="rounded-2xl p-10">
           {children}
         </Card>
       </DialogPrimivite.Content>
@@ -68,33 +65,31 @@ export function DialogContent({
   );
 }
 
+interface DialogHeaderProps extends React.ComponentProps<"div"> {
+  description?: React.ReactNode;
+}
+
 export function DialogHeader({
   children,
+  description,
   className,
   ...props
-}: React.ComponentProps<"div">) {
+}: DialogHeaderProps) {
   return (
-    <>
-      <header
-        className={cn(
-          `
-          flex items-center justify-between
-        `,
-          className,
-        )}
-        {...props}
-      >
-        <DialogPrimivite.Title>
-          <Text variant="heading-medium" className="flex-1">
-            {children}
+    <header className={cn("flex flex-col gap-1 mb-6", className)} {...props}>
+      <DialogPrimivite.Title>
+        <Text as="h2" variant="heading-medium">
+          {children}
+        </Text>
+      </DialogPrimivite.Title>
+      {description && (
+        <DialogPrimivite.Description>
+          <Text variant="paragraph-medium" className="text-gray-200">
+            {description}
           </Text>
-        </DialogPrimivite.Title>
-        <DialogClose asChild>
-          <ButtonIcon icon={XIcon} variant="ghost" />
-        </DialogClose>
-      </header>
-      <Divider className="mt-1.5 mb-5" />
-    </>
+        </DialogPrimivite.Description>
+      )}
+    </header>
   );
 }
 
@@ -107,14 +102,15 @@ export function DialogBody({
 
 export function DialogFooter({
   children,
+  className,
   ...props
 }: React.ComponentProps<"div">) {
   return (
-    <div {...props}>
-      <Divider className="mt-5 mb-1.5" />
-      <footer className="flex items-center justify-end gap-3">
-        {children}
-      </footer>
-    </div>
+    <footer
+      className={cn("flex items-center justify-end gap-3 mt-6", className)}
+      {...props}
+    >
+      {children}
+    </footer>
   );
 }

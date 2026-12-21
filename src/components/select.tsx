@@ -12,6 +12,7 @@ export const selectTriggerVariants = tv({
     text-gray-200
     data-[state=open]:text-green-100
     focus-within:text-green-100
+    disabled:pointer-events-none
   `,
 });
 
@@ -33,6 +34,7 @@ export const selectFieldVariants = tv({
     group-data-[state=open]:border-green-100
     group-focus-within:border-green-100
     data-[placeholder]:text-gray-200
+    group-disabled:bg-gray-500
   `,
 });
 
@@ -73,12 +75,16 @@ export default function Select({
   options,
   error,
   className,
+  disabled,
   ...props
 }: SelectProps) {
   return (
     <div className={className}>
-      <SelectPrimitive.Root {...props}>
-        <SelectPrimitive.Trigger className={selectTriggerVariants()}>
+      <SelectPrimitive.Root disabled={disabled} {...props}>
+        <SelectPrimitive.Trigger
+          className={selectTriggerVariants()}
+          disabled={disabled}
+        >
           {label && <span className={selectLabelVariants()}>{label}</span>}
           <div className={selectFieldVariants()}>
             <SelectPrimitive.Value placeholder={placeholder} />
