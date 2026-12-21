@@ -1,118 +1,97 @@
+import { useState } from "react";
 import Button from "../components/button";
 import ButtonIcon from "../components/button-icon";
-import ChevronLeftIcon from "../assets/icons/chevron-left.svg?react";
-import ChevronRightIcon from "../assets/icons/chevron-right.svg?react";
-import Badge from "../components/badge";
-import Alert from "../components/alert";
-import Divider from "../components/divider";
 import InputText from "../components/input-text";
-import SearchIcon from "../assets/icons/search.svg?react";
-import InputCheckbox from "../components/input-checkbox";
-import InputSingleFile from "../components/input-single-file";
-import { useForm } from "react-hook-form";
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-} from "../components/dialog";
-import { DialogClose, DialogTrigger } from "@radix-ui/react-dialog";
+import Select from "../components/select";
+import NavLink from "../components/nav-link";
 import Text from "../components/text";
-import ImagePreview from "../components/image-preview";
+import MagnifyingGlassIcon from "../assets/icons/magnifying-glass.svg?react";
+
+const categoryOptions = [
+  { value: "food", label: "Alimentação" },
+  { value: "hosting", label: "Hospedagem" },
+  { value: "transport", label: "Transporte" },
+  { value: "services", label: "Serviços" },
+  { value: "other", label: "Outros" },
+];
 
 export default function PageComponents() {
-  const form = useForm();
-  const file = form.watch("file");
-  const fileSrc = file?.[0] ? URL.createObjectURL(file[0]) : undefined;
+  const [emptyValue, setEmptyValue] = useState("");
+  const [filledValue, setFilledValue] = useState("Text");
+  const [category, setCategory] = useState<string>();
+  const [selectedCategory, setSelectedCategory] = useState("food");
 
   return (
-    <div className="grid gap-7 p-6">
-      <div className="flex gap-3">
-        <Button>Button</Button>
-        <Button variant="secondary">Button</Button>
-        <Button disabled>Button</Button>
-        <Button handling>Loading</Button>
-        <Button icon={ChevronRightIcon}>Próxima Imagem</Button>
-        <Button variant="ghost" size="sm">
+    <div className="mx-auto grid max-w-3xl gap-10 p-6">
+      <section className="grid gap-4">
+        <Text as="h2" variant="heading-small">
           Button
-        </Button>
-        <Button variant="primary" size="sm">
-          Button
-        </Button>
-      </div>
+        </Text>
+        <div className="grid max-w-xs gap-3">
+          <Button>Label</Button>
+          <Button disabled>Label</Button>
+        </div>
+      </section>
 
-      <div className="flex gap-3">
-        <ButtonIcon icon={ChevronLeftIcon} />
-        <ButtonIcon icon={ChevronRightIcon} variant="secondary" />
-      </div>
+      <section className="grid gap-4">
+        <Text as="h2" variant="heading-small">
+          Icon Button
+        </Text>
+        <div className="flex gap-3">
+          <ButtonIcon icon={MagnifyingGlassIcon} />
+          <ButtonIcon icon={MagnifyingGlassIcon} disabled />
+        </div>
+      </section>
 
-      <div className="flex gap-3">
-        <Badge>Todos</Badge>
-        <Badge>Natureza</Badge>
-        <Badge>Viagem</Badge>
-        <Badge loading>Viagem</Badge>
-        <Badge loading>Viagem</Badge>
-        <Badge loading>Viagem</Badge>
-      </div>
+      <section className="grid gap-4">
+        <Text as="h2" variant="heading-small">
+          Input
+        </Text>
+        <div className="grid max-w-sm gap-4">
+          <InputText
+            label="Título"
+            placeholder="Placeholder"
+            value={emptyValue}
+            onChange={(event) => setEmptyValue(event.target.value)}
+          />
+          <InputText
+            label="Título"
+            placeholder="Placeholder"
+            value={filledValue}
+            onChange={(event) => setFilledValue(event.target.value)}
+          />
+        </div>
+      </section>
 
-      <div>
-        <Alert>
-          Tamanho máximo: 50MB
-          <br />
-          Você pode selecionar arquivos em PNG, JPG, JPEG ou WEBP
-        </Alert>
-      </div>
+      <section className="grid gap-4">
+        <Text as="h2" variant="heading-small">
+          NavLink
+        </Text>
+        <div className="flex gap-2">
+          <NavLink to="/componentes">Link</NavLink>
+          <NavLink to="/">Link</NavLink>
+        </div>
+      </section>
 
-      <div>
-        <Divider />
-      </div>
-
-      <div>
-        <InputText placeholder="Buscar foto" icon={SearchIcon} />
-      </div>
-
-      <div>
-        <InputCheckbox />
-      </div>
-
-      <div>
-        <InputSingleFile
-          allowedExtensions={["png", "jpg", "jpeg", "webp"]}
-          maxFileSizeInMB={50}
-          form={form}
-          replaceBy={<ImagePreview src={fileSrc} alt="Imagem" />}
-          {...form.register("file")}
-        />
-      </div>
-
-      <div>
-        <Dialog>
-          <DialogTrigger asChild>
-            <Button>Abrir Modal</Button>
-          </DialogTrigger>
-          <DialogContent>
-            <DialogHeader>Teste dialog</DialogHeader>
-            <DialogBody>
-              <Text as="div">Teste conteúdo do dialog</Text>
-
-              <InputSingleFile
-                allowedExtensions={["png", "jpg", "jpeg", "webp"]}
-                maxFileSizeInMB={50}
-                form={form}
-                replaceBy={<ImagePreview src={fileSrc} alt="Imagem" />}
-                {...form.register("file")}
-              />
-            </DialogBody>
-            <DialogFooter>
-              <DialogClose asChild>
-                <Button variant="secondary">Cancelar</Button>
-              </DialogClose>
-              <Button>Adicionar</Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
-      </div>
+      <section className="grid gap-4">
+        <Text as="h2" variant="heading-small">
+          Select
+        </Text>
+        <div className="grid max-w-sm gap-4">
+          <Select
+            label="Categoria"
+            options={categoryOptions}
+            value={category}
+            onValueChange={setCategory}
+          />
+          <Select
+            label="Categoria"
+            options={categoryOptions}
+            value={selectedCategory}
+            onValueChange={setSelectedCategory}
+          />
+        </div>
+      </section>
     </div>
   );
 }

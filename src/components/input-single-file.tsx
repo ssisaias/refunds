@@ -1,16 +1,16 @@
 import { tv, type VariantProps } from "tailwind-variants";
 import Icon from "./icon";
 import Text, { textVariants } from "./text";
-import UploadFileIcon from "../assets/icons/upload-file.svg?react";
-import FileImageIcon from "../assets/icons/image.svg?react";
+import CloudArrowUpIcon from "../assets/icons/cloud-arrow-up.svg?react";
+import ReceiptIcon from "../assets/icons/receipt.svg?react";
 import { useWatch } from "react-hook-form";
 import React from "react";
 
 export const inputSingleFileVariants = tv({
   base: `
     flex flex-col items-center justify-center w-full
-    border border-solid border-border-primary
-  group-hover:border-border-active
+    border border-solid border-gray-300
+    group-hover:border-green-100
     rounded-lg gap-1 transition
   `,
   variants: {
@@ -24,7 +24,7 @@ export const inputSingleFileVariants = tv({
 });
 
 export const inputSingleFileIconVariants = tv({
-  base: "fill-placeholder",
+  base: "text-gray-200",
   variants: {
     size: {
       md: "w-8 h-8",
@@ -95,12 +95,12 @@ export default function InputSingleFile({
             />
             <div className={inputSingleFileVariants({ size })}>
               <Icon
-                svg={UploadFileIcon}
+                svg={CloudArrowUpIcon}
                 className={inputSingleFileIconVariants({ size })}
               />
               <Text
                 variant="label-medium"
-                className="text-placeholder text-center"
+                className="text-gray-200 text-center"
               >
                 Arraste o arquivo aqui
                 <br />
@@ -110,17 +110,17 @@ export default function InputSingleFile({
           </div>
           <div className="flex flex-col gap-1 mt-1">
             {formFile && !isValidExtension() && (
-              <Text variant="label-small" className="text-accent-red">
+              <Text variant="label-small" className="text-gray-200">
                 Tipo de arquivo inválido
               </Text>
             )}
             {formFile && !isValidSize() && (
-              <Text variant="label-small" className="text-accent-red">
+              <Text variant="label-small" className="text-gray-200">
                 Tamanho do arquivo ultrapassa o máximo
               </Text>
             )}
             {error && (
-              <Text variant="label-small" className="text-accent-red">
+              <Text variant="label-small" className="text-gray-200">
                 Erro no campo
               </Text>
             )}
@@ -129,11 +129,11 @@ export default function InputSingleFile({
       ) : (
         <>
           {replaceBy}
-          <div className="flex gap-3 items-center border border-solid border-border-primary mt-5 p-3 rounded">
-            <Icon svg={FileImageIcon} className="fill-white w-6 h-6" />
+          <div className="flex gap-3 items-center border border-solid border-gray-300 mt-5 p-3 rounded-lg">
+            <Icon svg={ReceiptIcon} className="text-gray-100 w-6 h-6" />
             <div className="flex flex-col">
               <div className="truncate max-w-80">
-                <Text variant="label-medium" className="text-placeholder">
+                <Text variant="label-medium" className="text-gray-200">
                   {formFile.name}
                 </Text>
               </div>
@@ -142,7 +142,7 @@ export default function InputSingleFile({
                   type="button"
                   className={textVariants({
                     variant: "label-small",
-                    className: "text-accent-red cursor-pointer hover:underline",
+                    className: "text-green-100 cursor-pointer hover:underline",
                   })}
                   onClick={() => {
                     form.setValue(name, undefined);

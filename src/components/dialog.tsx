@@ -21,8 +21,7 @@ export function DialogOverlay({
     <DialogPrimivite.Overlay
       className={cn(
         `
-      fixed inset-0 z-50 bg-background-secondary/60
-      backdrop-blur-sm
+      fixed inset-0 z-50 bg-gray-100/80
       data-[state=open]:animate-in
       data-[state=open]:fade-in-0 
       data-[state=closed]:animate-out

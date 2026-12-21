@@ -4,21 +4,26 @@ import Text from "./text";
 import type { ComponentProps, ReactNode } from "react";
 
 export const inputTextContainerVariants = tv({
-  base: "flex flex-col gap-1",
+  base: "flex flex-col gap-2 w-full group",
+});
+
+export const inputTextLabelVariants = tv({
+  base: "text-2xs uppercase text-gray-200 transition-all group-focus-within:text-green-100 group-focus-within:font-bold",
 });
 
 export const inputTextWrapperVariants = tv({
   base: `
-    border border-solid border-border-primary 
-    focus:border-border-active bg-transparent 
-    rounded flex items-center gap-3
+    border border-solid border-gray-300 bg-transparent
+    rounded-lg flex items-center gap-3
+    transition-all
+    focus-within:border-green-100
   `,
   variants: {
     size: {
-      md: "h-10 p-3",
+      md: "h-12 py-4 px-4",
     },
     disabled: {
-      true: "pointer-events-none",
+      true: "pointer-events-none opacity-50",
     },
   },
   defaultVariants: {
@@ -29,16 +34,16 @@ export const inputTextWrapperVariants = tv({
 
 export const inputTextVariants = tv({
   base: `
-    bg-transparent outline-none placeholder:text-placeholder
-    text-accent-paragraph flex-1
+    bg-transparent outline-none placeholder:text-gray-200
+    text-gray-100 text-sm flex-1 caret-green-100
   `,
 });
 
 export const inputTextIconVariants = tv({
-  base: "fill-placeholder",
+  base: "text-gray-200",
   variants: {
     size: {
-      md: "w-6 h-6",
+      md: "w-5 h-5",
     },
   },
   defaultVariants: {
@@ -51,6 +56,7 @@ interface InputTextProps
     VariantProps<typeof inputTextWrapperVariants>,
     Omit<ComponentProps<"input">, "size" | "disabled"> {
   icon?: ComponentProps<typeof Icon>["svg"];
+  label?: ReactNode;
   error?: ReactNode;
 }
 
@@ -59,11 +65,13 @@ export default function InputText({
   disabled,
   className,
   icon,
+  label,
   error,
   ...props
 }: InputTextProps) {
   return (
-    <div className={inputTextContainerVariants({ className })}>
+    <label className={inputTextContainerVariants({ className })}>
+      {label && <span className={inputTextLabelVariants()}>{label}</span>}
       <div className={inputTextWrapperVariants({ size, disabled })}>
         {icon && (
           <Icon svg={icon} className={inputTextIconVariants({ size })} />
@@ -75,10 +83,10 @@ export default function InputText({
         />
       </div>
       {error && (
-        <Text variant="label-small" className="text-accent-red">
+        <Text variant="label-small" className="text-gray-200">
           {error}
         </Text>
       )}
-    </div>
+    </label>
   );
 }
