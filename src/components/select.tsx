@@ -40,7 +40,7 @@ export const selectFieldVariants = tv({
 
 export const selectContentVariants = tv({
   base: `
-    z-50 overflow-hidden rounded-lg
+    z-[70] overflow-hidden rounded-lg
     border border-solid border-gray-300 bg-gray-500
     shadow-[0_2px_24px_0_rgba(0,0,0,0.08)]
     w-[var(--radix-select-trigger-width)]
@@ -99,7 +99,6 @@ export default function Select({
         <SelectPrimitive.Portal>
           <SelectPrimitive.Content
             position="popper"
-            sideOffset={4}
             className={selectContentVariants()}
           >
             <SelectPrimitive.Viewport className="py-2">
