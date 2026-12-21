@@ -3,7 +3,7 @@ import React from "react";
 
 export const cardVariants = tv({
   base: `
-		rounded-lg transition
+		rounded-2xl transition
 	`,
   variants: {
     variant: {
@@ -12,8 +12,8 @@ export const cardVariants = tv({
     },
     size: {
       none: "",
-      md: "p-3",
-      lg: "p-6",
+      md: "p-6",
+      lg: "p-10",
     },
   },
   defaultVariants: {

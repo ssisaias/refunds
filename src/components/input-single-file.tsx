@@ -1,64 +1,44 @@
-import { tv, type VariantProps } from "tailwind-variants";
-import Icon from "./icon";
-import Text, { textVariants } from "./text";
+import { tv } from "tailwind-variants";
+import Text from "./text";
 import CloudArrowUpIcon from "../assets/icons/cloud-arrow-up.svg?react";
-import ReceiptIcon from "../assets/icons/receipt.svg?react";
+import ButtonIcon from "./button-icon";
 import { useWatch } from "react-hook-form";
 import React from "react";
 
 export const inputSingleFileVariants = tv({
   base: `
-    flex flex-col items-center justify-center w-full
+    flex items-center w-full h-12
     border border-solid border-gray-300
+    rounded-lg overflow-hidden
+    transition
     group-hover:border-green-100
-    rounded-lg gap-1 transition
   `,
-  variants: {
-    size: {
-      md: "px-5 py-6",
-    },
-  },
-  defaultVariants: {
-    size: "md",
-  },
-});
-
-export const inputSingleFileIconVariants = tv({
-  base: "text-gray-200",
-  variants: {
-    size: {
-      md: "w-8 h-8",
-    },
-  },
-  defaultVariants: {
-    size: "md",
-  },
 });
 
 interface InputSingleFileProps
-  extends
-    VariantProps<typeof inputSingleFileVariants>,
-    Omit<React.ComponentProps<"input">, "size"> {
+  extends Omit<React.ComponentProps<"input">, "size"> {
   error?: React.ReactNode;
+  label?: React.ReactNode;
+  placeholder?: string;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   form: any;
   allowedExtensions: string[];
   maxFileSizeInMB: number;
-  replaceBy: React.ReactNode;
 }
 
 export default function InputSingleFile({
-  size,
   error,
+  label,
+  placeholder = "Nome do arquivo.pdf",
   form,
   allowedExtensions,
   maxFileSizeInMB,
-  replaceBy,
   ...props
 }: InputSingleFileProps) {
+  const inputRef = React.useRef<HTMLInputElement | null>(null);
   const formValues = useWatch({ control: form.control });
   const name = props.name || "";
-  const formFile: File = React.useMemo(
+  const formFile: File | undefined = React.useMemo(
     () => formValues[name]?.[0],
     [formValues, name],
   );
@@ -71,90 +51,72 @@ export default function InputSingleFile({
     [formFile],
   );
 
-  function isValidExtension() {
-    return allowedExtensions.includes(fileExtension);
-  }
+  const liveError = React.useMemo(() => {
+    if (!formFile) {
+      return null;
+    }
 
-  function isValidSize() {
-    return fileSize <= maxFileSizeInMB * 1024 * 1024;
-  }
+    if (!allowedExtensions.includes(fileExtension)) {
+      return "Formato inválido. Aceitos: jpg, jpeg, png ou pdf.";
+    }
 
-  function isValidFile() {
-    return isValidExtension() && isValidSize();
-  }
+    if (fileSize > maxFileSizeInMB * 1024 * 1024) {
+      return `O arquivo de comprovante deve ter no máximo ${maxFileSizeInMB}MB.`;
+    }
+
+    return null;
+  }, [allowedExtensions, fileExtension, fileSize, formFile, maxFileSizeInMB]);
+
+  const { ref, ...registerProps } = props as typeof props & {
+    ref?: React.Ref<HTMLInputElement>;
+  };
 
   return (
-    <div>
-      {!formFile || !isValidFile() ? (
-        <>
-          <div className="w-full relative group cursor-pointer">
-            <input
-              type="file"
-              className="absolute top-0 right-0 w-full h-full opacity-0 cursor-pointer"
-              {...props}
-            />
-            <div className={inputSingleFileVariants({ size })}>
-              <Icon
-                svg={CloudArrowUpIcon}
-                className={inputSingleFileIconVariants({ size })}
-              />
-              <Text
-                variant="label-medium"
-                className="text-gray-200 text-center"
-              >
-                Arraste o arquivo aqui
-                <br />
-                ou clique para selecionar
-              </Text>
-            </div>
-          </div>
-          <div className="flex flex-col gap-1 mt-1">
-            {formFile && !isValidExtension() && (
-              <Text variant="label-small" className="text-gray-200">
-                Tipo de arquivo inválido
-              </Text>
-            )}
-            {formFile && !isValidSize() && (
-              <Text variant="label-small" className="text-gray-200">
-                Tamanho do arquivo ultrapassa o máximo
-              </Text>
-            )}
-            {error && (
-              <Text variant="label-small" className="text-gray-200">
-                Erro no campo
-              </Text>
-            )}
-          </div>
-        </>
-      ) : (
-        <>
-          {replaceBy}
-          <div className="flex gap-3 items-center border border-solid border-gray-300 mt-5 p-3 rounded-lg">
-            <Icon svg={ReceiptIcon} className="text-gray-100 w-6 h-6" />
-            <div className="flex flex-col">
-              <div className="truncate max-w-80">
-                <Text variant="label-medium" className="text-gray-200">
-                  {formFile.name}
-                </Text>
-              </div>
-              <div className="flex">
-                <button
-                  type="button"
-                  className={textVariants({
-                    variant: "label-small",
-                    className: "text-green-100 cursor-pointer hover:underline",
-                  })}
-                  onClick={() => {
-                    form.setValue(name, undefined);
-                  }}
-                >
-                  Remover
-                </button>
-              </div>
-            </div>
-          </div>
-        </>
+    <div className="flex flex-col gap-2 w-full">
+      {label && (
+        <span className="text-2xs uppercase text-gray-200">{label}</span>
       )}
+      <div className="relative group">
+        <input
+          type="file"
+          className="sr-only"
+          {...registerProps}
+          ref={(element) => {
+            inputRef.current = element;
+            if (typeof ref === "function") {
+              ref(element);
+            } else if (ref) {
+              ref.current = element;
+            }
+          }}
+        />
+        <div className={inputSingleFileVariants()}>
+          <button
+            type="button"
+            className="flex-1 h-full px-4 text-left text-sm text-gray-200 truncate"
+            onClick={() => inputRef.current?.click()}
+          >
+            {formFile?.name || placeholder}
+          </button>
+          <ButtonIcon
+            icon={CloudArrowUpIcon}
+            className="rounded-none h-12 w-12"
+            onClick={() => inputRef.current?.click()}
+          />
+        </div>
+      </div>
+      <div className="flex flex-col gap-1">
+        {liveError && (
+          <Text variant="label-small" className="text-gray-200">
+            {liveError}
+          </Text>
+        )}
+        {error && error !== liveError && (
+          <Text variant="label-small" className="text-gray-200">
+            {error}
+          </Text>
+        )}
+      </div>
     </div>
   );
 }
